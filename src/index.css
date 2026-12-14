@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    background: #080a0f;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: #080a0f;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100dvh;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  input {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .field {
+    @apply min-h-14 w-full rounded-2xl border border-white/10 bg-white/[0.045] px-4 text-base text-white outline-none transition placeholder:text-white/25 focus:border-ember/70 focus:bg-white/[0.065] focus:ring-4 focus:ring-ember/10;
+  }
+
+  .field-label {
+    @apply text-xs font-bold uppercase tracking-[0.14em] text-white/60;
+  }
+
+  .primary-button {
+    @apply flex min-h-14 w-full items-center justify-center rounded-2xl bg-ember px-5 text-base font-black text-white shadow-glow transition active:scale-[0.985] disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-white/25 disabled:shadow-none;
+  }
+
+  .eyebrow {
+    @apply font-mono text-[0.65rem] font-bold uppercase tracking-[0.26em] text-ember;
+  }
+
+  .step-button {
+    @apply grid h-11 w-11 place-items-center rounded-xl border border-white/10 bg-white/5 text-xl font-bold text-white transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-20;
+  }
+
+  .pulse-dot {
+    @apply block h-4 w-4 rounded-full bg-ember shadow-[0_0_0_10px_rgb(249_115_22_/_0.08)] animate-pulse;
+  }
+
+  .night-action {
+    @apply min-h-14 w-full rounded-2xl border border-amber-400/15 bg-amber-500/[0.07] px-4 text-sm font-black text-amber-100/65 transition active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-20;
+  }
+}
