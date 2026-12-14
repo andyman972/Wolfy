@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useGameSession, type Game, type LobbyPlayer, type RoleCounts } from '../../hooks/useGameSession';
+import { primeGameAudio } from '../game-master/useGameAudio';
 
 const GameMasterDashboard = lazy(() => import('../game-master/GameMasterDashboard'));
 const PlayerGameScreen = lazy(() => import('../player-game/PlayerGameScreen'));
@@ -309,7 +310,10 @@ function HostLobby({
         <button
           type="button"
           disabled={!canStart || busy}
-          onClick={() => onStart(roles)}
+          onClick={async () => {
+            await primeGameAudio();
+            await onStart(roles);
+          }}
           className="primary-button mx-auto max-w-md"
         >
           {busy ? <Spinner /> : 'Lancer la partie'}

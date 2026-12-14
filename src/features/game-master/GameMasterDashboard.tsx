@@ -9,6 +9,8 @@ import PlayerGrid from './PlayerGrid';
 import PlayerSheet from './PlayerSheet';
 import VictoryScreen from './VictoryScreen';
 import type { HostPlayer } from './types';
+import { useGameAudio } from './useGameAudio';
+import SoundboardDrawer from './SoundboardDrawer';
 
 export default function GameMasterDashboard({
   game,
@@ -18,9 +20,11 @@ export default function GameMasterDashboard({
   onLeave: () => void;
 }) {
   const master = useGameMaster(game);
+  const audio = useGameAudio(master.phase);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [soundboardOpen, setSoundboardOpen] = useState(false);
   const selectedPlayer = master.players.find((player) => player.id === selectedId) ?? null;
   const winner = game.winner ?? master.secret.context.winner;
 
@@ -31,6 +35,8 @@ export default function GameMasterDashboard({
         round={Math.max(game.round, master.secret.context.round)}
         players={master.players}
         onOpenHistory={() => setHistoryOpen(true)}
+        audio={audio}
+        onOpenSoundboard={() => setSoundboardOpen(true)}
       />
       <button
         type="button"
@@ -95,6 +101,11 @@ export default function GameMasterDashboard({
         logs={master.logs}
         players={master.players}
         onClose={() => setHistoryOpen(false)}
+      />
+      <SoundboardDrawer
+        open={soundboardOpen}
+        audio={audio}
+        onClose={() => setSoundboardOpen(false)}
       />
     </div>
   );
