@@ -9,6 +9,7 @@ import SpectatorNightScreen from './SpectatorNightScreen';
 import VoteScreen from './VoteScreen';
 import { ROLE_PRESENTATION } from './presentation';
 import { usePlayerGame } from './usePlayerGame';
+import { useNetworkStatus } from '../../hooks/useNetworkStatus';
 
 export default function PlayerGameScreen({
   game,
@@ -24,6 +25,7 @@ export default function PlayerGameScreen({
   const [seerVisible, setSeerVisible] = useState(false);
   const revealRole = useCallback((visible: boolean) => setRoleVisible(visible), []);
   const { latestSeerResult, acknowledgeEvent } = state;
+  const online = useNetworkStatus();
   const conversionEvent = state.events.find((event) => event.kind === 'info' && event.payload.conversion === 'werewolf');
   const ravenEvent = state.events.find((event) => event.kind === 'info' && event.payload.announcement === 'raven_cursed');
 
@@ -68,6 +70,11 @@ export default function PlayerGameScreen({
 
   return (
     <div className={`min-h-[100dvh] ${isNight || hunterActive ? 'bg-black' : 'bg-ink'} text-white`}>
+      {!online && (
+        <div role="status" className="sticky top-0 z-[70] bg-amber-500 px-3 py-2 text-center text-xs font-black text-black">
+          Hors ligne — reconnexion automatique dès que le réseau revient.
+        </div>
+      )}
       <PlayerTopBar
         game={game}
         player={snapshot.player}

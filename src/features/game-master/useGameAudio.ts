@@ -30,6 +30,13 @@ const TRACKS = {
   day: '/sounds/day-ambience.wav',
   mask: '/sounds/table-masking.wav',
 } as const;
+const AUDIO_SETTINGS_KEY = 'wolfy.audio.v1';
+
+interface AudioSettings {
+  volume: number;
+  muted: boolean;
+  maskingEnabled: boolean;
+}
 
 type Track = keyof typeof TRACKS;
 type AudioWindow = Window & { webkitAudioContext?: typeof AudioContext };
@@ -72,11 +79,12 @@ export interface GameAudio {
 }
 
 export function useGameAudio(phase: EnginePhase): GameAudio {
+  const storedSettings = readAudioSettings();
   const [unlocked, setUnlocked] = useState(primed);
   const [loading, setLoading] = useState(false);
-  const [muted, setMuted] = useState(false);
-  const [volume, setVolumeState] = useState(0.72);
-  const [maskingEnabled, setMaskingEnabledState] = useState(true);
+  const [muted, setMuted] = useState(storedSettings.muted);
+  const [volume, setVolumeState] = useState(storedSettings.volume);
+  const [maskingEnabled, setMaskingEnabledState] = useState(storedSettings.maskingEnabled);
   const [activeAmbience, setActiveAmbience] = useState<'night' | 'day' | null>(null);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -210,7 +218,8 @@ export function useGameAudio(phase: EnginePhase): GameAudio {
   useEffect(() => {
     tracks.current.forEach(syncElementVolume);
     activeEffects.current.forEach(syncElementVolume);
-  }, [muted, syncElementVolume, volume]);
+    storeAudioSettings({ volume, muted, maskingEnabled });
+  }, [maskingEnabled, muted, syncElementVolume, volume]);
 
   useEffect(() => {
     const trackElements = tracks.current;
@@ -386,4 +395,25 @@ function audioError(cause: unknown) {
 
 function clamp(value: number) {
   return Math.min(1, Math.max(0, value));
+}
+
+function readAudioSettings(): AudioSettings {
+  try {
+    const stored = JSON.parse(localStorage.getItem(AUDIO_SETTINGS_KEY) ?? 'null') as Partial<AudioSettings> | null;
+    return {
+      volume: typeof stored?.volume === 'number' ? clamp(stored.volume) : 0.72,
+      muted: stored?.muted === true,
+      maskingEnabled: stored?.maskingEnabled !== false,
+    };
+  } catch {
+    return { volume: 0.72, muted: false, maskingEnabled: true };
+  }
+}
+
+function storeAudioSettings(settings: AudioSettings) {
+  try {
+    localStorage.setItem(AUDIO_SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    // Le son reste fonctionnel si le stockage privé est indisponible.
+  }
 }

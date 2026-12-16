@@ -108,14 +108,15 @@ export function useGameMaster(game: Game) {
     await run(async () => {
       const { error: rpcError } = secret.engine_phase === 'ROLE_DISTRIBUTION'
         ? await supabase.rpc('gm_reveal_roles', { p_game: game.id })
-        : await supabase.rpc('gm_advance_phase', {
+        : await supabase.rpc('gm_advance_phase_guarded', {
             p_game: game.id,
             p_force: force,
             p_target: targetId,
+            p_expected_version: secret.version,
           });
       if (rpcError) throw rpcError;
     }).catch(() => undefined);
-  }, [game.id, run, secret.engine_phase]);
+  }, [game.id, run, secret.engine_phase, secret.version]);
 
   const setRole = useCallback(async (playerId: string, role: Role) => {
     await run(async () => {
@@ -284,6 +285,7 @@ function masterError(cause: unknown): string {
     typeof cause === 'object' && cause !== null && 'message' in cause ? cause.message : cause,
   ).toLowerCase();
   if (message.includes('action_required')) return 'Une action est encore attendue. Validez-la, saisissez-la manuellement ou forcez le passage.';
+  if (message.includes('phase_changed')) return 'La phase vient de changer. L’écran a été resynchronisé : vérifiez l’étape avant de continuer.';
   if (message.includes('action_not_found')) return 'Cette action n’existe plus ou a expiré.';
   if (message.includes('action_locked')) return 'Cette action a déjà été appliquée.';
   if (message.includes('invalid_targets')) return 'La sélection des joueurs est invalide.';

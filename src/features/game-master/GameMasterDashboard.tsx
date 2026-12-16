@@ -11,6 +11,8 @@ import VictoryScreen from './VictoryScreen';
 import type { HostPlayer } from './types';
 import { useGameAudio } from './useGameAudio';
 import SoundboardDrawer from './SoundboardDrawer';
+import { useNetworkStatus } from '../../hooks/useNetworkStatus';
+import { useWakeLock } from '../../hooks/useWakeLock';
 
 export default function GameMasterDashboard({
   game,
@@ -21,15 +23,23 @@ export default function GameMasterDashboard({
 }) {
   const master = useGameMaster(game);
   const audio = useGameAudio(master.phase);
+  const online = useNetworkStatus();
   const [historyOpen, setHistoryOpen] = useState(false);
   const [manualOpen, setManualOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [soundboardOpen, setSoundboardOpen] = useState(false);
   const selectedPlayer = master.players.find((player) => player.id === selectedId) ?? null;
   const winner = game.winner ?? master.secret.context.winner;
+  const wakeLockActive = useWakeLock(!winner);
 
   return (
     <div className="min-h-[100dvh] bg-ink text-white">
+      {!online && (
+        <div role="status" className="sticky top-0 z-[70] bg-amber-500 px-3 py-2 text-center text-xs font-black text-black">
+          Hors ligne — les dernières données restent affichées, les actions seront possibles après reconnexion.
+        </div>
+      )}
+      {wakeLockActive && <span className="sr-only">Écran maintenu allumé pour la partie.</span>}
       <GameMasterHeader
         phase={master.phase}
         round={Math.max(game.round, master.secret.context.round)}

@@ -32,7 +32,31 @@
 * `PlayerGameScreen.tsx` choisit l'écran depuis la phase publique et les événements privés : sommeil, rôle actif, débat, vote, spectateur, victoire.
 * `player_game_snapshot(uuid)` est la seule voie d'accès à la phase fine pour un joueur. Elle retourne uniquement son identité, son propre rôle, son tour actif, ses potions et, pour un Loup pendant sa seule phase, les prénoms de la meute.
 * Le compteur de participation au vote est un agrégat anonyme. Aucun joueur ne reçoit les votes ou les cibles d'un autre joueur, sauf les votes des Loups pendant `NIGHT_WEREWOLVES`.
-* La carte secrète est rendue uniquement pendant l'appui maintenu et disparaît sur relâchement, perte du focus ou passage en arrière-plan.
+* La carte secrète s'affiche uniquement après activation par le joueur ; un second appui sur le bouton la masque immédiatement.
+
+## Fiabilité et PWA
+
+* `public/manifest.webmanifest` et `public/sw.js` rendent le jeu installable sans dépendance Workbox.
+* Le cache se limite au shell, aux assets, aux icônes et aux sons. Les routes `/rest/` et `/auth/` ne sont jamais mises en cache : aucun rôle, jeton ou payload de partie n'est stocké dans le service worker.
+* Le MJ utilise le Screen Wake Lock quand le navigateur le permet.
+* Les réglages audio sont persistés localement, tandis que le service worker ne conserve aucune donnée Supabase.
+* La transition du MJ utilise `game_secrets.version` : un second clic ou un appareil obsolète reçoit `phase_changed` au lieu d'appliquer deux fois une phase.
+
+## Vérification automatique
+
+```bash
+npm audit --audit-level=high
+npm run lint
+npm test
+npm run build
+```
+
+La suite exécute les tests de la machine à états dans `src/engine/machine.test.ts`,
+les migrations PostgreSQL/RLS dans `supabase/tests/security.test.ts`, et les
+limites de confidentialité du service worker dans `src/pwa.test.ts`.
+
+Le workflow `.github/workflows/ci.yml` exécute les mêmes contrôles sur chaque
+push vers `main` et chaque Pull Request.
 
 ## Tableau de bord du MJ
 
@@ -112,7 +136,8 @@ wolfy/
 │  │  ├─ 0007_role_setup_and_replay.sql # préparation MJ + rejouer la même table
 │  │  ├─ 0008_bulk_vote_validation.sql # validation groupée des bulletins par le MJ
 │  │  ├─ 0009_extended_roles_schema.sql # enum + colonnes Salvateur/Enfant/Corbeau
-│  │  └─ 0010_extended_roles_logic.sql  # phases, actions, conversion et vote maudit
+│  │  ├─ 0010_extended_roles_logic.sql  # phases, actions, conversion et vote maudit
+│  │  └─ 0011_guarded_host_actions.sql  # verrou optimiste des transitions MJ
 │  └─ seed.sql                   # partie de démo (20 joueurs)
 ├─ src/
 │  ├─ main.tsx
