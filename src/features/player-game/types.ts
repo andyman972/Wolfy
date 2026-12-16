@@ -1,4 +1,5 @@
 import type { EnginePhase, Marker, Role } from '../../engine/types';
+import type { AvatarConfig } from '../../types/avatar';
 
 export interface PlayerIdentity {
   id: string;
@@ -54,6 +55,7 @@ export interface PublicPlayer {
   is_alive: boolean;
   is_connected: boolean;
   revealed_role: Role | null;
+  avatar_config?: AvatarConfig;
 }
 
 export interface WolfVote {

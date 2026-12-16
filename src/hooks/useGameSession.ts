@@ -8,6 +8,8 @@ import {
   type StoredGameSession,
 } from '../lib/sessionStorage';
 import { supabase } from '../lib/supabase';
+import { withAvatarFallback } from '../lib/avatarSupport';
+import type { AvatarConfig } from '../types/avatar';
 
 export type GameStatus = 'lobby' | 'running' | 'finished' | 'aborted';
 
@@ -32,6 +34,7 @@ export interface LobbyPlayer {
   seat: number;
   is_alive: boolean;
   is_connected: boolean;
+  avatar_config?: AvatarConfig;
 }
 
 export interface RoleCounts {
@@ -119,12 +122,15 @@ export function useGameSession() {
   }, []);
 
   const refreshPlayers = useCallback(async (gameId: string) => {
-    const { data, error: listError } = await supabase
-      .from('players')
-      .select(PLAYER_SELECT)
-      .eq('game_id', gameId)
-      .order('seat', { ascending: true })
-      .returns<LobbyPlayer[]>();
+    const { data, error: listError } = await withAvatarFallback(
+      (columns) => supabase
+        .from('players')
+        .select(columns)
+        .eq('game_id', gameId)
+        .order('seat', { ascending: true })
+        .returns<LobbyPlayer[]>(),
+      PLAYER_SELECT,
+    );
     if (listError) throw listError;
     setPlayers(data ?? []);
   }, []);

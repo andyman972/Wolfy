@@ -1,4 +1,5 @@
 import type { Marker, Role } from '../../engine/types';
+import PlayerAvatar from '../../components/PlayerAvatar';
 import { roleIcon, roleName } from './useGameMaster';
 import type { HostPlayer } from './types';
 
@@ -64,6 +65,13 @@ function PlayerCard({ player, modelName, onClick }: { player: HostPlayer; modelN
       }`}
     >
       <div className="flex items-center gap-1.5">
+        <PlayerAvatar
+          config={player.avatar_config}
+          size="sm"
+          label={player.name}
+          isEliminated={!player.is_alive}
+          className="!h-9 !w-9"
+        />
         <span className={`h-2 w-2 shrink-0 rounded-full ${player.is_connected ? 'bg-emerald-400' : 'bg-white/20'}`} />
         <span className="text-[0.6rem] font-bold tabular-nums text-white/30">{String(player.seat).padStart(2, '0')}</span>
         <span className="min-w-0 flex-1 truncate text-sm font-black text-white">{player.name}</span>

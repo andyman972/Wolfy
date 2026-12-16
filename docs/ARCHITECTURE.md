@@ -106,12 +106,12 @@ stateDiagram-v2
 
 | Phase moteur | `games.phase` | Écran joueur |
 |---|---|---|
-| LOBBY, ROLE_DISTRIBUTION | `lobby` | Salle d'attente |
-| ROLE_REVEAL | `role_reveal` | Carte de rôle retournée (confirmation) |
+| LOBBY, ROLE_DISTRIBUTION | `lobby` | Salle d'attente / **personnalisation de l'avatar** (rôle encore caché) |
+| ROLE_REVEAL | `role_reveal` | Carte de rôle + description à côté de l'éditeur d'avatar (dernière édition possible) |
 | NIGHT_*, DAWN_RESOLUTION | `night` | **Écran noir uniforme** ; seul le rôle réveillé voit sa carte se révéler (event `wake_up`) |
 | DEATH_REVEAL | `dawn` | Carte **MORT** animée sur l'écran du mort ; annonce publique pour les autres |
 | HUNTER_SHOT | `hunter_shot` | Écran de tir pour le chasseur (event `hunter_prompt`) ; autres : attente |
-| DAY_DEBATE | `day` | **Carte Villageois pour tous** |
+| DAY_DEBATE | `day` | **Village autour du feu de camp** (avatars, éliminés en fantôme) |
 | VOTE, VOTE_RESOLUTION | `vote` | Choix du vote (vivants) / résultat |
 | GAME_OVER | `game_over` | Écran de victoire |
 
@@ -137,7 +137,8 @@ wolfy/
 │  │  ├─ 0008_bulk_vote_validation.sql # validation groupée des bulletins par le MJ
 │  │  ├─ 0009_extended_roles_schema.sql # enum + colonnes Salvateur/Enfant/Corbeau
 │  │  ├─ 0010_extended_roles_logic.sql  # phases, actions, conversion et vote maudit
-│  │  └─ 0011_guarded_host_actions.sql  # verrou optimiste des transitions MJ
+│  │  ├─ 0011_guarded_host_actions.sql  # verrou optimiste des transitions MJ
+│  │  └─ 0012_player_avatars.sql        # avatar_config public + RPC update_my_avatar (phases d'attribution) + vue MJ
 │  └─ seed.sql                   # partie de démo (20 joueurs)
 ├─ src/
 │  ├─ main.tsx

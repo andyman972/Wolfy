@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Game } from '../../hooks/useGameSession';
 import type { ActionKind } from '../../types/actions';
 import { supabase } from '../../lib/supabase';
+import { withAvatarFallback } from '../../lib/avatarSupport';
 import type { PlayerEvent, PlayerSnapshot, PublicPlayer, WolfVote } from './types';
 import type { EnginePhase, Marker, Role } from '../../engine/types';
 
@@ -26,7 +27,10 @@ export function usePlayerGame(game: Game, playerId: string) {
       { data: eventData, error: eventError },
       { data: actionData, error: actionError },
     ] = await Promise.all([
-      supabase.from('players').select('id,name,seat,is_alive,is_connected,revealed_role').eq('game_id', game.id).order('seat').returns<PublicPlayer[]>(),
+      withAvatarFallback(
+        (columns) => supabase.from('players').select(columns).eq('game_id', game.id).order('seat').returns<PublicPlayer[]>(),
+        'id,name,seat,is_alive,is_connected,revealed_role',
+      ),
       supabase.from('player_events').select('*').eq('game_id', game.id).eq('player_id', playerId).is('consumed_at', null).order('created_at', { ascending: false }).limit(30).returns<PlayerEvent[]>(),
       supabase.from('actions').select('id,actor_id,target_ids,status').eq('game_id', game.id).eq('round', game.round).eq('kind', 'wolf_vote').in('status', ['pending', 'validated']).returns<WolfVote[]>(),
     ]);

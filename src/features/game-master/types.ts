@@ -2,6 +2,7 @@ import type {
   ActionKind,
 } from '../../types/actions';
 import type { EnginePhase, GameContext, Marker, Role } from '../../engine/types';
+import type { AvatarConfig } from '../../types/avatar';
 
 export interface HostPlayer {
   id: string;
@@ -20,6 +21,7 @@ export interface HostPlayer {
   is_protected: boolean;
   has_raven_curse: boolean;
   transformed_to_wolf: boolean;
+  avatar_config?: AvatarConfig;
 }
 
 export interface GameSecret {

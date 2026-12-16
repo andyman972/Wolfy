@@ -52,6 +52,7 @@ export default function VoteScreen({
         players={players}
         selected={selection}
         excludeId={snapshot.player.id}
+        showAvatars
         onChange={closed ? () => undefined : (ids) => {
           setSelection(ids);
           setSent(false);

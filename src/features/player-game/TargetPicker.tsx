@@ -1,3 +1,4 @@
+import PlayerAvatar from '../../components/PlayerAvatar';
 import type { PublicPlayer } from './types';
 
 export default function TargetPicker({
@@ -8,6 +9,7 @@ export default function TargetPicker({
   onChange,
   compact = false,
   disabledIds = [],
+  showAvatars = false,
 }: {
   players: PublicPlayer[];
   selected: string[];
@@ -16,6 +18,7 @@ export default function TargetPicker({
   onChange: (ids: string[]) => void;
   compact?: boolean;
   disabledIds?: string[];
+  showAvatars?: boolean;
 }) {
   const eligible = players.filter((player) => player.is_alive && player.id !== excludeId);
 
@@ -40,14 +43,18 @@ export default function TargetPicker({
             key={player.id}
             onClick={() => toggle(player.id)}
             disabled={disabled}
-            className={`min-h-14 rounded-2xl border px-3 text-left text-sm font-bold transition active:scale-[0.98] ${
+            className={`flex min-h-16 items-center gap-2 rounded-2xl border px-2.5 text-left text-sm font-bold transition active:scale-[0.98] ${
               disabled ? 'cursor-not-allowed border-white/[0.03] bg-white/[0.01] text-white/15 opacity-35'
                 : active ? 'border-amber-400/35 bg-amber-500/10 text-amber-100'
                 : 'border-white/[0.07] bg-white/[0.025] text-white/50'
             }`}
           >
-            <span className="mr-2 text-xs text-white/20">{active ? '●' : '○'}</span>
-            {player.name}{disabled ? ' · nuit précédente' : ''}
+            {showAvatars && <PlayerAvatar config={player.avatar_config} size="sm" label={player.name} isCurrentPlayer={active} />}
+            <span className="min-w-0 flex-1 truncate">
+              {player.name}
+              {disabled && <span className="block text-[0.6rem] font-semibold">nuit précédente</span>}
+            </span>
+            <span className="text-xs text-white/25" aria-hidden>{active ? '●' : '○'}</span>
           </button>
         );
       })}

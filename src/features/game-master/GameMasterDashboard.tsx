@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { Game } from '../../hooks/useGameSession';
-import { useGameMaster } from './useGameMaster';
+import { useGameMaster, roleIcon, roleName } from './useGameMaster';
+import VillageCampfire from '../../components/VillageCampfire';
+import type { VillagePlayer } from '../../components/VillageCampfire';
 import GameMasterHeader from './GameMasterHeader';
 import HistoryDrawer from './HistoryDrawer';
 import ManualActionSheet from './ManualActionSheet';
@@ -28,9 +30,29 @@ export default function GameMasterDashboard({
   const [manualOpen, setManualOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [soundboardOpen, setSoundboardOpen] = useState(false);
+  const [view, setView] = useState<'grid' | 'village'>('grid');
   const selectedPlayer = master.players.find((player) => player.id === selectedId) ?? null;
   const winner = game.winner ?? master.secret.context.winner;
   const wakeLockActive = useWakeLock(!winner);
+  const voters = new Set(
+    master.phase === 'VOTE'
+      ? master.roundActions.filter((action) => action.kind === 'day_vote' && action.status !== 'rejected').map((action) => action.actor_id)
+      : [],
+  );
+  const villagePlayers: VillagePlayer[] = [...master.players]
+    .sort((a, b) => a.seat - b.seat)
+    .map((player) => {
+      const role = player.transformed_to_wolf ? 'werewolf' : player.role;
+      return {
+        id: player.id,
+        name: player.name,
+        avatar: player.avatar_config,
+        isAlive: player.is_alive,
+        hasVoted: voters.has(player.id),
+        badge: roleIcon(role),
+        badgeLabel: roleName(role),
+      };
+    });
 
   return (
     <div className="min-h-[100dvh] bg-ink text-white">
@@ -62,7 +84,33 @@ export default function GameMasterDashboard({
         ) : winner ? (
           <VictoryScreen winner={winner} busy={master.isTransitioning} onReplay={master.replay} />
         ) : (
-          <PlayerGrid players={master.players} onSelect={(player: HostPlayer) => setSelectedId(player.id)} />
+          <>
+            <div className="mb-3 flex gap-1 rounded-2xl border border-white/10 bg-white/[0.035] p-1" role="group" aria-label="Mode d’affichage">
+              {(['grid', 'village'] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={view === mode}
+                  onClick={() => setView(mode)}
+                  className={`min-h-11 flex-1 rounded-xl text-xs font-black transition ${
+                    view === mode ? 'bg-ember text-white' : 'text-white/45'
+                  }`}
+                >
+                  {mode === 'grid' ? '▦ Vue Dieu' : '🔥 Village'}
+                </button>
+              ))}
+            </div>
+            {view === 'grid' ? (
+              <PlayerGrid players={master.players} onSelect={(player: HostPlayer) => setSelectedId(player.id)} />
+            ) : (
+              <VillageCampfire
+                players={villagePlayers}
+                night={master.phase.startsWith('NIGHT')}
+                selectedIds={selectedId ? [selectedId] : []}
+                onSelect={setSelectedId}
+              />
+            )}
+          </>
         )}
       </main>
 

@@ -4,6 +4,7 @@ import DayScreen from './DayScreen';
 import NightScreen from './NightScreen';
 import PlayerTopBar from './PlayerTopBar';
 import PlayerVictoryScreen from './PlayerVictoryScreen';
+import RoleSetupScreen from './RoleSetupScreen';
 import SecretRoleCard from './SecretRoleCard';
 import SpectatorNightScreen from './SpectatorNightScreen';
 import VoteScreen from './VoteScreen';
@@ -91,8 +92,8 @@ export default function PlayerGameScreen({
 
       {game.winner ? (
         <PlayerVictoryScreen winner={game.winner} />
-      ) : game.phase === 'lobby' ? (
-        <RolePreparationScreen />
+      ) : game.phase === 'lobby' || game.phase === 'role_reveal' ? (
+        <RoleSetupScreen game={game} player={snapshot.player} players={state.players} />
       ) : isNight || hunterActive ? (
         !snapshot.player.isAlive && !hunterActive ? (
           <SpectatorNightScreen game={game} />
@@ -116,6 +117,7 @@ export default function PlayerGameScreen({
       ) : (
         <DayScreen
           players={state.players}
+          currentPlayerId={snapshot.player.id}
           dawn={game.phase === 'dawn'}
           spectator={!snapshot.player.isAlive}
         />
@@ -147,19 +149,6 @@ function PrivateNotice({
       <p className="mt-2 text-sm leading-5 text-white/55">{copy}</p>
       <button type="button" onClick={() => void onClose(eventId)} className="mt-4 min-h-11 w-full rounded-xl bg-white/10 text-xs font-black text-white/70">J’ai compris</button>
     </div>
-  );
-}
-
-function RolePreparationScreen() {
-  return (
-    <main className="flex min-h-[calc(100dvh-7.5rem)] flex-col items-center justify-center px-6 text-center">
-      <span className="text-6xl opacity-30" aria-hidden>🃏</span>
-      <p className="eyebrow mt-6">Distribution en cours</p>
-      <h1 className="mt-2 text-2xl font-black text-white">Le MJ prépare les cartes</h1>
-      <p className="mt-3 max-w-xs text-sm leading-6 text-white/40">
-        Gardez cet écran ouvert. Votre rôle sera révélé uniquement lorsque le MJ confirmera la distribution.
-      </p>
-    </main>
   );
 }
 

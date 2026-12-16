@@ -16,6 +16,7 @@ const migrations = [
   '0009_extended_roles_schema.sql',
   '0010_extended_roles_logic.sql',
   '0011_guarded_host_actions.sql',
+  '0012_player_avatars.sql',
 ];
 
 describe('Supabase RLS and phase engine', () => {
@@ -138,5 +139,44 @@ describe('Supabase RLS and phase engine', () => {
     await expect(
       as('host', 'select public.gm_advance_phase_guarded($1,true,null,$2)', [game.id, current.version]),
     ).rejects.toThrow(/phase_changed/i);
+  });
+
+  it('allows a player to update an avatar only during role distribution', async () => {
+    const avatar = {
+      skinTone: '#E9A879',
+      hairStyle: 'bob',
+      hairColor: '#6B3E26',
+      eyes: 'wink',
+      accessory: 'glasses',
+      outfitColor: '#8B5CF6',
+      bgColor: '#3F1D5C',
+    };
+    await as('host', `update public.game_secrets set engine_phase='ROLE_DISTRIBUTION' where game_id=$1`, [game.id]);
+    const updated = (await as('p0', 'select public.update_my_avatar($1,$2) result', [game.id, avatar])).rows[0].result;
+    expect(updated).toEqual(avatar);
+
+    const stored = (await as('host', `select avatar_config from public.players where game_id=$1 and user_id=$2`, [game.id, ids.p0])).rows[0].avatar_config;
+    expect(stored).toEqual(avatar);
+
+    await as('host', `update public.game_secrets set engine_phase='ROLE_REVEAL' where game_id=$1`, [game.id]);
+    expect((await as('p0', 'select public.update_my_avatar($1,$2) result', [game.id, avatar])).rows[0].result).toEqual(avatar);
+
+    await as('host', `update public.game_secrets set engine_phase='NIGHT_FALL' where game_id=$1`, [game.id]);
+    await expect(
+      as('p0', 'select public.update_my_avatar($1,$2)', [game.id, avatar]),
+    ).rejects.toThrow(/avatar_locked/i);
+
+    const hostView = (await as('host', `select avatar_config from public.host_players_view where game_id=$1 and id is not null limit 1`, [game.id])).rows;
+    expect(hostView[0].avatar_config).toBeTruthy();
+  });
+
+  it('rejects invalid avatar shapes before exposing them to the room', async () => {
+    await as('host', `update public.game_secrets set engine_phase='ROLE_DISTRIBUTION' where game_id=$1`, [game.id]);
+    await expect(
+      as('p0', 'select public.update_my_avatar($1,$2)', [
+        game.id,
+        { ...JSON.parse(JSON.stringify({})), unknown: true },
+      ]),
+    ).rejects.toThrow();
   });
 });
